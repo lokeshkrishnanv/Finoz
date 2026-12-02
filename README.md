@@ -1,7 +1,6 @@
 # FinOz — Spider Sense for Markets
 
 **Multi-Agent Autonomous Financial Intelligence System for Retail Investors**
-HACKVERSE: INTO THE WEB · Sprint 1 · PS-01 · VIT Chennai 2026
 
 Three AI analysts research a stock **at the same time**, argue it out, and a
 fourth agent synthesises one recommendation tailored to *your* risk profile —
