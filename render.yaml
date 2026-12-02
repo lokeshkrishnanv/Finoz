@@ -1,0 +1,49 @@
+# render.yaml
+# -----------
+# Tells Render how to run FinOz. With this file in the repository you can
+# deploy by pointing Render at the repo - you do not have to type any build
+# settings by hand.
+#
+# WHY NOT NETLIFY / GITHUB PAGES:
+# Those host static files. FinOz is a Python web server with a database, so
+# it needs somewhere that can actually run Python. Render's free tier can.
+
+services:
+  - type: web
+    name: finoz
+    runtime: python
+    plan: free
+    region: singapore          # closest to India, so the app feels quicker
+
+    buildCommand: pip install -r requirements.txt
+
+    # ONE worker, MANY threads - this matters.
+    # The app keeps its market data in an in-memory cache. Two workers would
+    # mean two separate caches, doubling calls to the data providers and
+    # letting the NSE and BSE charts disagree with each other. One worker
+    # with threads keeps a single shared cache.
+    # The 120s timeout gives the four AI agents room to finish.
+    startCommand: >
+      gunicorn app:app
+      --bind 0.0.0.0:$PORT
+      --workers 1
+      --threads 8
+      --timeout 120
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+
+      # Render generates a strong random value, so the development default
+      # in config.py is never used in production.
+      - key: SECRET_KEY
+        generateValue: true
+
+      - key: DB_TYPE
+        value: sqlite
+
+      # Set this in the Render dashboard to switch the agents from the
+      # offline rule-based fallback to real Claude reasoning.
+      # Leave it unset and the app still works.
+      - key: ANTHROPIC_API_KEY
+        sync: false
